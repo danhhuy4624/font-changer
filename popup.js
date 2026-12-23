@@ -1,11 +1,11 @@
 // Stored in chrome.storage.local:
-//   settings       { enabled, fontId, mode: 'all' | 'only', sites: [host] }
+//   settings       { enabled, fontId, size: percent, mode: 'all' | 'only', sites: [host] }
 //   fonts          [{ id, name }]
 //   fontData:<id>  the font file, as base64
 const MAX_BYTES = 30 * 1024 * 1024;
 const $ = (id) => document.getElementById(id);
 
-let settings = { enabled: true, fontId: null, mode: 'all', sites: [] };
+let settings = { enabled: true, fontId: null, size: 100, mode: 'all', sites: [] };
 let fonts = [];
 let currentSite = null;
 let previewFace = null;
@@ -38,10 +38,12 @@ function toBase64(blob) {
 function render() {
   $('enabled').checked = settings.enabled;
 
-  $('picker').hidden = $('preview').hidden = !fonts.length;
+  $('picker').hidden = $('sizer').hidden = $('preview').hidden = !fonts.length;
   $('font').replaceChildren(
     ...fonts.map(({ id, name }) => new Option(name, id, false, id === settings.fontId))
   );
+
+  showSize(settings.size);
 
   document.querySelector(`[name="mode"][value="${settings.mode}"]`).checked = true;
   $('only').hidden = settings.mode !== 'only';
@@ -63,6 +65,18 @@ function render() {
   $('add-current').hidden = !currentSite || settings.sites.includes(currentSite);
   $('add-current').textContent = `Add this site (${currentSite})`;
   showPreview();
+}
+
+function showSize(size) {
+  $('size').value = size;
+  $('size-value').textContent = `${size}%`;
+  $('size-reset').disabled = size === 100;
+  $('preview').style.fontSize = `${(22 * size) / 100}px`;
+}
+
+function setSize(size) {
+  settings.size = size;
+  update();
 }
 
 async function showPreview() {
@@ -124,6 +138,10 @@ $('font').onchange = (event) => {
   settings.fontId = event.target.value;
   update();
 };
+// Dragging only moves the preview; pages change when the slider is let go.
+$('size').oninput = (event) => showSize(event.target.valueAsNumber);
+$('size').onchange = (event) => setSize(event.target.valueAsNumber);
+$('size-reset').onclick = () => setSize(100);
 $('remove').onclick = async () => {
   const id = settings.fontId;
   fonts = fonts.filter((font) => font.id !== id);

@@ -44,14 +44,18 @@
       return;
     }
 
-    if (faceId !== settings.fontId) {
+    // Scales the letters themselves, so headings and small print keep their
+    // proportions whatever font-size the page sets.
+    const sizeAdjust = (settings.size ?? 100) + '%';
+    // Chrome ignores changes to a loaded face, so a new size needs a new one.
+    if (faceId !== settings.fontId || face.sizeAdjust !== sizeAdjust) {
       const key = 'fontData:' + settings.fontId;
       const { [key]: base64 } = await chrome.storage.local.get(key);
       if (!base64) return;
       const bytes = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
       // Built from bytes rather than a URL, so that the page's content
       // security policy can't block it.
-      const next = new FontFace(FAMILY, bytes);
+      const next = new FontFace(FAMILY, bytes, { sizeAdjust });
       await next.load();
       document.fonts.add(next);
       if (face) document.fonts.delete(face);
