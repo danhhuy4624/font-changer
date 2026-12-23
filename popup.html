@@ -18,6 +18,12 @@
           <select id="font" aria-label="Font"></select>
           <button id="remove" type="button">Remove</button>
         </div>
+        <div class="row" id="sizer">
+          <label for="size">Size</label>
+          <input type="range" id="size" min="50" max="150" step="5" />
+          <output id="size-value" for="size"></output>
+          <button id="size-reset" type="button" aria-label="Reset size">Reset</button>
+        </div>
         <p id="preview">The quick brown fox 0123</p>
         <button id="upload" type="button" class="primary">Upload a font</button>
         <input type="file" id="file" accept=".ttf,.otf,.woff,.woff2" hidden />

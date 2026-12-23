@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Font Changer – Use Your Own Font",
   "short_name": "Font Changer",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Upload a font and use it on every website, or only on the sites you choose.",
   "minimum_chrome_version": "123",
   "icons": {
